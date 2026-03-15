@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Level Challenge | Learnova</title>
+  <link rel="stylesheet" href="/css/global.css" />
+  <style>
+    .level-page { max-width: 860px; margin: 0 auto; padding: 32px 24px 80px; }
+    .level-breadcrumb { display: flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 0.88rem; margin-bottom: 24px; }
+    .level-breadcrumb a { color: var(--neon-blue); }
+    .level-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
+    .level-tabs { margin-bottom: 24px; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .tutorial-body { line-height: 1.8; }
+    .tutorial-body p { margin-bottom: 16px; color: var(--text-muted); }
+    .tutorial-body code { background: var(--surface-2); padding: 2px 8px; border-radius: 4px; font-family: var(--font-code); font-size: 0.88rem; color: var(--neon-blue); }
+    .tutorial-body strong { color: var(--text); }
+    .challenge-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+    @media(max-width:600px) { .challenge-modes { grid-template-columns: 1fr; } }
+    .mode-btn { padding: 16px; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--border);
+      cursor: pointer; transition: all 0.3s; text-align: left; }
+    .mode-btn:hover, .mode-btn.selected { border-color: var(--neon-blue); background: rgba(0,212,255,0.07); }
+    .mode-btn.selected { border-color: var(--neon-purple); background: rgba(177,79,255,0.1); }
+    .mode-icon { font-size: 1.5rem; margin-bottom: 8px; }
+    .mode-name { font-weight: 700; font-size: 0.92rem; }
+    .mode-desc { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; }
+    .game-area { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 28px; min-height: 260px; }
+    .next-level-card { background: linear-gradient(135deg, rgba(0,255,136,0.1), rgba(0,212,255,0.05));
+      border: 1px solid rgba(0,255,136,0.3); border-radius: var(--radius-lg); padding: 28px; text-align: center; }
+    .speed-area { }
+  </style>
+</head>
+<body>
+<div class="page-wrapper">
+  <div class="level-page">
+    <!-- Breadcrumb -->
+    <div class="level-breadcrumb">
+      <a href="/dashboard.html">Dashboard</a> / <a href="/languages.html">Languages</a> /
+      <span id="breadLang">C</span> / <span id="breadLevel">Level 1</span>
+    </div>
+
+    <!-- Header -->
+    <div class="level-header">
+      <div>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+          <span id="levelIcon" style="font-size:2rem">⚙️</span>
+          <h1 id="levelTitle" style="font-size:1.8rem;font-weight:900"></h1>
+        </div>
+        <p id="levelDesc" style="color:var(--text-muted)"></p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="badge badge-yellow">+100 XP</span>
+        <span class="badge badge-blue" id="levelBadge">Level 1</span>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="level-tabs">
+      <div class="tabs">
+        <button class="tab active" id="tabTutorial" onclick="switchLevelTab('tutorial')">📘 Tutorial</button>
+        <button class="tab" id="tabChallenge" onclick="switchLevelTab('challenge')">🎯 Challenge</button>
+        <button class="tab" id="tabResults" onclick="switchLevelTab('results')">🏆 Results</button>
+      </div>
+    </div>
+
+    <!-- Tutorial Tab -->
+    <div class="tab-content active" id="tabTutorialContent">
+      <div class="card">
+        <div class="tutorial-body" id="tutorialHTML"></div>
+        <div style="margin-top:24px;display:flex;justify-content:flex-end">
+          <button class="btn btn-primary" onclick="switchLevelTab('challenge')">Start Challenge →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Challenge Tab -->
+    <div class="tab-content" id="tabChallengeContent">
+      <div style="margin-bottom:20px">
+        <h3 style="margin-bottom:12px">Select Game Mode:</h3>
+        <div class="challenge-modes">
+          <div class="mode-btn selected" id="modeQuiz" onclick="selectMode('quiz')">
+            <div class="mode-icon">🧠</div>
+            <div class="mode-name">Quiz Mode</div>
+            <div class="mode-desc">Answer MCQ questions</div>
+          </div>
+          <div class="mode-btn" id="modeSpeed" onclick="selectMode('speed')">
+            <div class="mode-icon">⚡</div>
+            <div class="mode-name">Speed Challenge</div>
+            <div class="mode-desc">Race against the clock!</div>
+          </div>
+          <div class="mode-btn" id="modeCodefix" onclick="selectMode('codefix')">
+            <div class="mode-icon">🐛</div>
+            <div class="mode-name">Code Fix Mode</div>
+            <div class="mode-desc">Find & fix the bug</div>
+          </div>
+          <div class="mode-btn" id="modePuzzle" onclick="selectMode('puzzle')">
+            <div class="mode-icon">🧩</div>
+            <div class="mode-name">Puzzle Mode</div>
+            <div class="mode-desc">Arrange code in order</div>
+          </div>
+        </div>
+      </div>
+      <div class="game-area" id="gameArea">
+        <div style="text-align:center;padding:40px 0;color:var(--text-muted)">
+          <div style="font-size:2.5rem;margin-bottom:12px">🎯</div>
+          <p>Select a mode and click Start!</p>
+          <button class="btn btn-primary" style="margin-top:16px" onclick="startGame()">Start Game</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results Tab -->
+    <div class="tab-content" id="tabResultsContent">
+      <div id="resultsArea">
+        <div style="text-align:center;padding:60px;color:var(--text-muted)">
+          Complete the challenge first! 🎯
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/data.js"></script>
+<script src="/js/nav.js"></script>
+<script src="/js/game.js"></script>
+<script src="/js/rewards.js"></script>
+<script>
+  Auth.requireAuth();
+  const params = new URLSearchParams(window.location.search);
+  const lang = params.get('lang') || 'c';
+  const levelNum = parseInt(params.get('level')) || 1;
+  const langData = LearnovaData.languages[lang];
+  const levelData = LearnovaData.getLevel(lang, levelNum);
+  const langIcons = {c:'⚙️', cpp:'🔷', python:'🐍'};
+
+  // Populate header
+  document.getElementById('breadLang').textContent = LearnovaData.languages[lang].name;
+  document.getElementById('breadLevel').textContent = 'Level ' + levelNum;
+  document.getElementById('levelIcon').textContent = langIcons[lang];
+  document.getElementById('levelTitle').textContent = levelData.title;
+  document.getElementById('levelDesc').textContent = levelData.description;
+  document.getElementById('levelBadge').textContent = 'Level ' + levelNum;
+  document.getElementById('tutorialHTML').innerHTML = levelData.tutorial;
+
+  let selectedMode = 'quiz';
+
+  function selectMode(mode) {
+    selectedMode = mode;
+    ['quiz','speed','codefix','puzzle'].forEach(m => {
+      document.getElementById('mode' + m.charAt(0).toUpperCase() + m.slice(1)).classList.toggle('selected', m === mode);
+    });
+    document.getElementById('gameArea').innerHTML = `
+      <div style="text-align:center;padding:40px 0;color:var(--text-muted)">
+        <div style="font-size:2.5rem;margin-bottom:12px">${{quiz:'🧠',speed:'⚡',codefix:'🐛',puzzle:'🧩'}[mode]}</div>
+        <p>Ready for ${mode} mode?</p>
+        <button class="btn btn-primary" style="margin-top:16px" onclick="startGame()">Start Game</button>
+      </div>`;
+  }
+
+  function startGame() {
+    const area = document.getElementById('gameArea');
+    area.id = 'gameAreaInner';
+    if (selectedMode === 'quiz') {
+      Game.startQuiz(area, levelData.quiz, onGameComplete);
+    } else if (selectedMode === 'speed') {
+      Game.startSpeedChallenge(area, levelData.quiz, onGameComplete);
+    } else if (selectedMode === 'codefix') {
+      renderCodeFix(area);
+    } else if (selectedMode === 'puzzle') {
+      renderPuzzle(area);
+    }
+  }
+
+  // Code Fix Mode
+  function renderCodeFix(area) {
+    const bugs = [
+      { bad: 'printf("Hello World")', fix: 'printf("Hello World\\n");', explain: 'Missing \\n and semicolon' },
+      { bad: 'int x = "hello";', fix: 'char x[] = "hello";', explain: 'Wrong type for string' },
+      { bad: 'for(int i=0; i<5;) i++', fix: 'for(int i=0; i<5; i++)', explain: 'Increment should be in loop' },
+      { bad: 'if x > 0 { }', fix: 'if (x > 0) { }', explain: 'Missing parentheses around condition' },
+    ];
+    const bug = bugs[Math.floor(Math.random() * bugs.length)];
+    area.innerHTML = `
+      <div style="font-weight:700;margin-bottom:16px;font-size:1.05rem">🐛 Find and fix the bug:</div>
+      <div class="code-block" style="margin-bottom:20px">${bug.bad}</div>
+      <div style="font-weight:600;margin-bottom:12px">Which is the correct fix?</div>
+      ${[bug.fix, bugs[(bugs.indexOf(bug)+1)%bugs.length].fix].sort(() => Math.random()-0.5).map((o,i) =>
+        `<button class="quiz-option" onclick="checkCodeFix(this, '${o.replace(/'/g,"\\'")}', '${bug.fix.replace(/'/g,"\\'")}', '${bug.explain.replace(/'/g,"\\'")}')">
+          <code style="font-family:var(--font-code)">${o}</code></button>`).join('')}
+      <div id="cfFeedback" style="margin-top:14px"></div>`;
+  }
+
+  function checkCodeFix(btn, selected, correct, explain) {
+    const options = document.querySelectorAll('.quiz-option');
+    options.forEach(b => b.disabled = true);
+    const isCorrect = selected === correct;
+    btn.classList.add(isCorrect ? 'correct' : 'wrong');
+    document.getElementById('cfFeedback').innerHTML = isCorrect
+      ? `<div style="color:var(--neon-green);font-weight:600">✅ Correct! ${explain}</div>`
+      : `<div style="color:var(--neon-pink);font-weight:600">❌ Wrong. Correct answer: <code>${correct}</code></div>`;
+    setTimeout(() => onGameComplete(isCorrect, isCorrect ? 100 : 30, 1, 1), 2000);
+  }
+
+  // Puzzle Mode
+  function renderPuzzle(area) {
+    const lines = ['#include <stdio.h>', 'int main() {', '    printf("Hello!");', '    return 0;', '}'];
+    const shuffled = [...lines].sort(() => Math.random() - 0.5);
+    let order = [...shuffled];
+
+    area.innerHTML = `
+      <div style="font-weight:700;margin-bottom:16px">🧩 Arrange code blocks in the correct order:</div>
+      <div id="puzzleBlocks" style="display:flex;flex-direction:column;gap:8px">
+        ${shuffled.map((line, i) =>
+          `<div class="code-block" draggable="true" style="cursor:grab;padding:12px 16px;transition:all 0.2s" 
+            data-idx="${i}" ondragstart="puzzleDrag(event)" ondrop="puzzleDrop(event,${i})" ondragover="event.preventDefault()">${line}</div>`).join('')}
+      </div>
+      <button class="btn btn-primary" style="margin-top:20px" onclick="checkPuzzle('${encodeURIComponent(JSON.stringify(lines))}')">Submit Order</button>
+      <div id="puzzleFeedback" style="margin-top:14px"></div>`;
+  }
+
+  let dragIdx = null;
+  function puzzleDrag(e) { dragIdx = parseInt(e.target.dataset.idx); }
+  function puzzleDrop(e, targetIdx) {
+    if (dragIdx === null) return;
+    const blocks = document.querySelectorAll('#puzzleBlocks > div');
+    const arr = [...blocks];
+    const dragEl = arr[dragIdx];
+    const targetEl = arr[targetIdx];
+    dragEl.dataset.idx = targetIdx;
+    targetEl.dataset.idx = dragIdx;
+    if (dragIdx < targetIdx) targetEl.after(dragEl);
+    else targetEl.before(dragEl);
+    dragIdx = null;
+  }
+
+  function checkPuzzle(correctJSON) {
+    const correct = JSON.parse(decodeURIComponent(correctJSON));
+    const blocks = [...document.querySelectorAll('#puzzleBlocks > div')].map(b => b.textContent.trim());
+    const isCorrect = blocks.join('|') === correct.join('|');
+    document.getElementById('puzzleFeedback').innerHTML = isCorrect
+      ? '<div style="color:var(--neon-green);font-weight:600">✅ Perfect order! Well done!</div>'
+      : '<div style="color:var(--neon-pink);font-weight:600">❌ Not quite right. Keep trying!</div>';
+    setTimeout(() => onGameComplete(isCorrect, isCorrect ? 100 : 40, isCorrect ? 1 : 0, 1), 1500);
+  }
+
+  // On completion
+  async function onGameComplete(passed, pct, score, total) {
+    switchLevelTab('results');
+    const result = passed ? await Rewards.completeLevel(lang, levelNum, pct) : null;
+    const nextLevel = levelNum + 1;
+    const hasNext = nextLevel <= 100;
+
+    document.getElementById('resultsArea').innerHTML = `
+      <div class="next-level-card fade-in">
+        <div style="font-size:4rem;margin-bottom:16px">${passed ? '🏆' : '💪'}</div>
+        <h2 class="gradient-text" style="font-size:2rem;margin-bottom:8px">${passed ? 'Level Complete!' : 'Keep Trying!'}</h2>
+        <p style="color:var(--text-muted);margin-bottom:24px">${passed ? `You earned +100 XP!` : 'Score was below 50%. Try again!'}</p>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:28px">
+          ${passed ? '<span class="badge badge-green">+100 XP</span>' : ''}
+          <span class="badge badge-blue">Score: ${pct}%</span>
+          <span class="badge badge-purple">Level ${levelNum} ${passed ? 'Complete' : 'Attempted'}</span>
+        </div>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+          <button class="btn btn-ghost" onclick="switchLevelTab('challenge')">🔄 Retry</button>
+          ${hasNext && passed ? `<a href="/levels.html?lang=${lang}&level=${nextLevel}" class="btn btn-primary">Next Level →</a>` : ''}
+          <a href="/dashboard.html" class="btn btn-secondary">📊 Dashboard</a>
+        </div>
+      </div>`;
+  }
+
+  function switchLevelTab(tab) {
+    ['tutorial','challenge','results'].forEach(t => {
+      document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+      document.getElementById('tabContent' + t.charAt(0).toUpperCase() + t.slice(1) + 'Content' === '' ? '' : '').classList?.toggle('active', false);
+    });
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1) + 'Content').classList.add('active');
+  }
+
+  // Fix switchLevelTab - simpler version
+  function switchLevelTab(tab) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('active');
+    document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1) + 'Content').classList.add('active');
+  }
+</script>
+</body>
+</html>

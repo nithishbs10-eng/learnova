@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Programming Languages | Learnova</title>
+  <link rel="stylesheet" href="/css/global.css" />
+  <style>
+    .lang-portal { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 24px; transition: all 0.3s; }
+    .lang-portal-header { padding: 28px 32px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+    .lang-portal-header:hover { background: rgba(255,255,255,0.03); }
+    .lang-header-left { display: flex; align-items: center; gap: 20px; }
+    .lang-big-icon { font-size: 2.8rem; }
+    .lang-portal-chevron { transition: transform 0.3s; font-size: 1.2rem; color: var(--text-muted); }
+    .lang-portal.open .lang-portal-chevron { transform: rotate(180deg); }
+    .lang-levels-body { display: none; padding: 0 32px 24px; }
+    .lang-portal.open .lang-levels-body { display: block; }
+    .level-list { display: flex; flex-direction: column; gap: 10px; }
+    .level-item { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-radius: var(--radius);
+      background: var(--surface-2); border: 1px solid var(--border); cursor: pointer; transition: all 0.25s; }
+    .level-item:hover { border-color: var(--neon-blue); transform: translateX(4px); }
+    .level-item.done { border-color: rgba(0,255,136,0.3); background: rgba(0,255,136,0.05); }
+    .level-item.locked { opacity: 0.5; cursor: not-allowed; }
+    .level-item.locked:hover { transform: none; border-color: var(--border); }
+    .level-num { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.88rem; flex-shrink: 0; }
+    .level-num.done { background: rgba(0,255,136,0.2); color: var(--neon-green); border: 1px solid var(--neon-green); }
+    .level-num.active { background: linear-gradient(135deg,var(--neon-blue),var(--neon-purple)); color: white; }
+    .level-num.locked { background: var(--surface); color: var(--text-dim); border: 1px solid var(--border); }
+    .filter-tabs { display: flex; gap: 8px; margin-bottom: 32px; flex-wrap: wrap; }
+    .filter-btn { padding: 8px 20px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-muted); cursor: pointer; font-weight: 600; font-size: 0.85rem; transition: all 0.3s; }
+    .filter-btn.active { background: linear-gradient(135deg,var(--neon-blue),var(--neon-purple)); color: white; border-color: transparent; }
+  </style>
+</head>
+<body>
+<div class="page-wrapper">
+  <div class="container section">
+    <h1 class="section-title">Choose Your <span class="gradient-text">Language</span></h1>
+    <p class="section-sub">Select a language and start your adventure. Each level unlocks the next!</p>
+    <div class="filter-tabs">
+      <button class="filter-btn active" id="filterAll" onclick="setFilter('all')">All Languages</button>
+      <button class="filter-btn" id="filterC" onclick="setFilter('c')">⚙️ C</button>
+      <button class="filter-btn" id="filterCpp" onclick="setFilter('cpp')">🔷 C++</button>
+      <button class="filter-btn" id="filterPy" onclick="setFilter('python')">🐍 Python</button>
+    </div>
+    <div id="langPortals"></div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/data.js"></script>
+<script src="/js/nav.js"></script>
+<script src="/js/rewards.js"></script>
+<script>
+  Auth.requireAuth();
+  const data = LearnovaData;
+  const user = Auth.getUser();
+  let activeFilter = 'all';
+
+  // Auto-open from URL param
+  const qLang = new URLSearchParams(window.location.search).get('lang');
+
+  const langColors = { c: 'var(--neon-blue)', cpp: 'var(--neon-purple)', python: 'var(--neon-green)' };
+  const langInfo = { c: {icon:'⚙️',name:'C Programming'}, cpp: {icon:'🔷',name:'C++ Programming'}, python: {icon:'🐍',name:'Python'} };
+
+  function setFilter(f) {
+    activeFilter = f;
+    ['All','C','Cpp','Py'].forEach(x => document.getElementById('filter' + x).classList.remove('active'));
+    const id = f === 'all' ? 'All' : f === 'c' ? 'C' : f === 'cpp' ? 'Cpp' : 'Py';
+    document.getElementById('filter' + id).classList.add('active');
+    renderPortals();
+  }
+
+  function renderPortals() {
+    const container = document.getElementById('langPortals');
+    const langs = activeFilter === 'all' ? ['c','cpp','python'] : [activeFilter];
+    const completed = user ? (user.completedLevels || []) : [];
+
+    container.innerHTML = langs.map(lang => {
+      const info = langInfo[lang];
+      const cnt = completed.filter(cl => cl.language === lang).length;
+      const pct = Math.round((cnt/100)*100);
+      const isOpen = lang === qLang || activeFilter === lang;
+      
+      const categories = [
+        { id: 'beginner', range: [1, 33], label: 'Beginner' },
+        { id: 'intermediate', range: [34, 66], label: 'Intermediate' },
+        { id: 'pro', range: [67, 100], label: 'Pro' }
+      ];
+
+      const categoryHTML = categories.map(cat => {
+        const levels = [];
+        for (let i = cat.range[0]; i <= cat.range[1]; i++) {
+          const lData = data.getLevel(lang, i);
+          const status = Rewards.getLevelStatus(lang, i);
+          const action = status !== 'locked' ? `onclick="goLevel('${lang}', ${i})"` : '';
+          levels.push(`<div class="level-item ${status}" ${action}>
+            <div class="level-num ${status}">${status === 'done' ? '✓' : i}</div>
+            <div style="flex:1">
+              <div style="font-weight:600;font-size:0.9rem">${lData.title}</div>
+            </div>
+          </div>`);
+        }
+        return `
+          <div style="margin-top:20px">
+            <h3 style="font-size:1rem;color:var(--text-muted);margin-bottom:12px;border-bottom:1px solid var(--border);padding-bottom:8px">${cat.label} Levels</h3>
+            <div class="level-list" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));gap:10px">${levels.join('')}</div>
+          </div>`;
+      }).join('');
+
+
+      return `<div class="lang-portal ${isOpen ? 'open' : ''}" id="portal_${lang}">
+        <div class="lang-portal-header" onclick="togglePortal('${lang}')">
+          <div class="lang-header-left">
+            <div class="lang-big-icon">${info.icon}</div>
+            <div>
+              <div style="font-size:1.25rem;font-weight:800">${info.name}</div>
+              <div style="font-size:0.85rem;color:var(--text-muted);margin-top:2px">${cnt}/100 levels • ${pct}% complete</div>
+              <div class="progress-bar" style="width:200px;margin-top:8px"><div class="progress-fill" style="width:${pct}%"></div></div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <span class="badge badge-green">+1000 XP</span>
+            <span class="lang-portal-chevron">▼</span>
+          </div>
+        </div>
+        <div class="lang-levels-body">
+          ${categoryHTML}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function togglePortal(lang) {
+    document.getElementById('portal_' + lang).classList.toggle('open');
+  }
+  function goLevel(lang, level) {
+    window.location.href = `/levels.html?lang=${lang}&level=${level}`;
+  }
+
+  renderPortals();
+</script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login | Learnova</title>
+  <meta name="description" content="Sign in or create your Learnova account to start learning programming through games." />
+  <link rel="stylesheet" href="/css/global.css" />
+  <style>
+    .auth-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 80px 20px 40px;
+      background: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(177,79,255,0.08) 0%, transparent 70%); }
+    .auth-box { width: 100%; max-width: 420px; }
+    .auth-logo { text-align: center; margin-bottom: 32px; }
+    .auth-logo-text { font-size: 2rem; font-weight: 900; background: linear-gradient(135deg,var(--neon-blue),var(--neon-purple));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .auth-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 36px; }
+    .auth-tabs { display: flex; background: var(--surface-2); border-radius: 10px; padding: 4px; margin-bottom: 28px; }
+    .auth-tab { flex: 1; padding: 10px; border-radius: 8px; text-align: center; font-weight: 600; cursor: pointer;
+      border: none; background: none; color: var(--text-muted); transition: all 0.3s; font-size: 0.92rem; }
+    .auth-tab.active { background: linear-gradient(135deg,var(--neon-blue),var(--neon-purple)); color: white; }
+    .auth-form { display: none; }
+    .auth-form.active { display: block; }
+    .auth-divider { text-align: center; color: var(--text-dim); font-size: 0.85rem; margin: 8px 0; }
+    .error-msg { background: rgba(255,45,120,0.1); border: 1px solid rgba(255,45,120,0.3);
+      color: var(--neon-pink); border-radius: 8px; padding: 10px 14px; font-size: 0.88rem; margin-bottom: 16px; display: none; }
+    .forgot-link { color: var(--neon-blue); font-size: 0.85rem; cursor: pointer; text-align: right; display: block; margin-top: -12px; margin-bottom: 20px; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; z-index: 2000; align-items: center; justify-content: center; }
+    .modal-overlay.open { display: flex; }
+    .modal-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 32px; max-width: 360px; width: 90%; }
+  </style>
+</head>
+<body>
+  <div class="auth-page">
+    <div class="auth-box fade-in">
+      <div class="auth-logo">
+        <div class="auth-logo-text">🎮 Learnova</div>
+        <p style="color:var(--text-muted);font-size:0.9rem;margin-top:6px">Level Up Your Coding Skills Through Play</p>
+      </div>
+      <div class="auth-card">
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="loginTab" onclick="switchTab('login')">Login</button>
+          <button class="auth-tab" id="signupTab" onclick="switchTab('signup')">Sign Up</button>
+        </div>
+        <!-- Login Form -->
+        <div class="auth-form active" id="loginForm">
+          <div class="error-msg" id="loginError"></div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-input" id="loginEmail" placeholder="you@example.com" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input type="password" class="form-input" id="loginPassword" placeholder="Your password" />
+          </div>
+          <span class="forgot-link" onclick="document.getElementById('forgotModal').classList.add('open')">Forgot password?</span>
+          <button class="btn btn-primary" style="width:100%" id="loginBtn" onclick="doLogin()">Login →</button>
+          <p class="auth-divider" style="margin-top:20px">Don't have an account? <span style="color:var(--neon-blue);cursor:pointer" onclick="switchTab('signup')">Sign Up</span></p>
+        </div>
+        <!-- Signup Form -->
+        <div class="auth-form" id="signupForm">
+          <div class="error-msg" id="signupError"></div>
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input type="text" class="form-input" id="signupName" placeholder="Your name" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-input" id="signupEmail" placeholder="you@example.com" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input type="password" class="form-input" id="signupPassword" placeholder="Min. 6 characters" />
+          </div>
+          <button class="btn btn-green" style="width:100%" id="signupBtn" onclick="doSignup()">Create Account 🚀</button>
+          <p class="auth-divider" style="margin-top:20px">Already have an account? <span style="color:var(--neon-blue);cursor:pointer" onclick="switchTab('login')">Login</span></p>
+        </div>
+      </div>
+      <p style="text-align:center;color:var(--text-dim);font-size:0.8rem;margin-top:20px">
+        By signing up, you agree to learn awesome coding skills 🎮
+      </p>
+    </div>
+  </div>
+
+  <!-- Forgot Password Modal -->
+  <div class="modal-overlay" id="forgotModal">
+    <div class="modal-box fade-in">
+      <h3 style="margin-bottom:8px">🔑 Reset Password</h3>
+      <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:20px">Enter your email to receive a reset link. (Demo only)</p>
+      <div class="form-group">
+        <input type="email" class="form-input" id="forgotEmail" placeholder="you@example.com" />
+      </div>
+      <div style="display:flex;gap:12px">
+        <button class="btn btn-primary" style="flex:1" onclick="doForgot()">Send Reset Link</button>
+        <button class="btn btn-ghost" onclick="document.getElementById('forgotModal').classList.remove('open')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/nav.js"></script>
+  <script>
+    // Auto-redirect if already logged in
+    if (Auth.isLoggedIn()) window.location.href = '/dashboard.html';
+
+    // Check URL param for signup tab
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('tab') === 'signup') switchTab('signup');
+
+    function switchTab(tab) {
+      document.getElementById('loginTab').classList.toggle('active', tab === 'login');
+      document.getElementById('signupTab').classList.toggle('active', tab === 'signup');
+      document.getElementById('loginForm').classList.toggle('active', tab === 'login');
+      document.getElementById('signupForm').classList.toggle('active', tab === 'signup');
+    }
+
+    function setLoading(btnId, loading) {
+      const btn = document.getElementById(btnId);
+      btn.disabled = loading;
+      btn.textContent = loading ? 'Please wait...' : (btnId === 'loginBtn' ? 'Login →' : 'Create Account 🚀');
+    }
+
+    function showError(id, msg) {
+      const el = document.getElementById(id);
+      el.textContent = msg; el.style.display = 'block';
+    }
+
+    async function doLogin() {
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      if (!email || !password) return showError('loginError', 'Please fill all fields.');
+      document.getElementById('loginError').style.display = 'none';
+      setLoading('loginBtn', true);
+      try {
+        await Auth.login(email, password);
+        window.location.href = '/dashboard.html';
+      } catch(e) {
+        showError('loginError', e.message);
+        setLoading('loginBtn', false);
+      }
+    }
+
+    async function doSignup() {
+      const name = document.getElementById('signupName').value.trim();
+      const email = document.getElementById('signupEmail').value.trim();
+      const password = document.getElementById('signupPassword').value;
+      if (!name || !email || !password) return showError('signupError', 'Please fill all fields.');
+      if (password.length < 6) return showError('signupError', 'Password must be at least 6 characters.');
+      document.getElementById('signupError').style.display = 'none';
+      setLoading('signupBtn', true);
+      try {
+        await Auth.signup(name, email, password);
+        window.location.href = '/dashboard.html';
+      } catch(e) {
+        showError('signupError', e.message);
+        setLoading('signupBtn', false);
+      }
+    }
+
+    function doForgot() {
+      alert('Password reset link sent! (This is a demo — check your email concept 😄)');
+      document.getElementById('forgotModal').classList.remove('open');
+    }
+
+    // Enter key support
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        if (document.getElementById('loginForm').classList.contains('active')) doLogin();
+        else doSignup();
+      }
+    });
+  </script>
+</body>
+</html>

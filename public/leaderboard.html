@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Leaderboard | Learnova</title>
+  <link rel="stylesheet" href="/css/global.css" />
+  <style>
+    .lb-page { max-width: 900px; margin: 0 auto; padding: 32px 24px 80px; }
+    .podium { display: flex; align-items: flex-end; justify-content: center; gap: 12px; margin: 32px 0; flex-wrap: wrap; }
+    .podium-card { text-align: center; padding: 20px 16px; border-radius: var(--radius-lg); border: 1px solid var(--border); min-width: 130px; }
+    .podium-card.first { background: linear-gradient(180deg, rgba(255,215,0,0.15) 0%, var(--surface) 100%); border-color: rgba(255,215,0,0.4); order: 1; }
+    .podium-card.second { background: linear-gradient(180deg, rgba(192,192,192,0.1) 0%, var(--surface) 100%); border-color: rgba(192,192,192,0.3); order: 0; }
+    .podium-card.third { background: linear-gradient(180deg, rgba(205,127,50,0.1) 0%, var(--surface) 100%); border-color: rgba(205,127,50,0.3); order: 2; }
+    .podium-trophy { font-size: 2.2rem; margin-bottom: 8px; }
+    .podium-avatar { font-size: 2rem; margin-bottom: 6px; }
+    .podium-name { font-weight: 700; font-size: 0.9rem; margin-bottom: 4px; }
+    .podium-xp { font-size: 0.82rem; color: var(--neon-yellow); font-weight: 600; }
+    .lb-table { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+    .lb-table-header { display: grid; grid-template-columns: 48px 1fr 100px 100px 80px;
+      padding: 12px 20px; background: var(--surface-2); border-bottom: 1px solid var(--border);
+      font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; gap: 12px; }
+    .lb-table-body { }
+    .lb-row { display: grid; grid-template-columns: 48px 1fr 100px 100px 80px; align-items: center; gap: 12px;
+      padding: 14px 20px; border-bottom: 1px solid var(--border); transition: all 0.2s; }
+    .lb-row:last-child { border-bottom: none; }
+    .lb-row:hover { background: var(--surface-2); }
+    .lb-row.current-user { background: rgba(0,212,255,0.06); border-left: 3px solid var(--neon-blue); }
+    .user-type-btn { padding: 6px 14px; border-radius: 6px; border: none; background: var(--surface-2); color: var(--text-muted); cursor: pointer; font-size: 0.82rem; font-weight: 600; transition: all 0.2s; }
+    .user-type-btn.active { background: var(--neon-blue); color: var(--bg); }
+    @media(max-width:600px) {
+      .lb-table-header { grid-template-columns: 40px 1fr 80px; }
+      .lb-table-header > :nth-child(4), .lb-table-header > :nth-child(5) { display:none; }
+      .lb-row { grid-template-columns: 40px 1fr 80px; }
+      .lb-row > :nth-child(4), .lb-row > :nth-child(5) { display:none; }
+    }
+  </style>
+</head>
+<body>
+<div class="page-wrapper">
+  <div class="lb-page">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:24px">
+      <div>
+        <h1 style="font-size:2rem;font-weight:900">🏆 <span class="gradient-text">Leaderboard</span></h1>
+        <p style="color:var(--text-muted);margin-top:4px">Compete globally. See how you rank.</p>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="user-type-btn active" id="btnGlobal" onclick="loadBoard('global')">🌍 Global</button>
+        <button class="user-type-btn" id="btnWeekly" onclick="loadBoard('weekly')">📅 Weekly</button>
+      </div>
+    </div>
+
+    <!-- Podium -->
+    <div class="podium" id="podium">
+      <div style="color:var(--text-muted);padding:20px">Loading rankings...</div>
+    </div>
+
+    <!-- Table -->
+    <div class="lb-table" id="lbTable">
+      <div class="lb-table-header">
+        <span>Rank</span><span>Player</span><span style="text-align:right">XP</span>
+        <span style="text-align:right">Levels</span><span style="text-align:right">Badge</span>
+      </div>
+      <div class="lb-table-body" id="lbBody">
+        <div style="padding:40px;text-align:center;color:var(--text-muted)">Loading...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/nav.js"></script>
+<script>
+  const currentUser = Auth.getUser();
+  let activeType = 'global';
+
+  async function loadBoard(type) {
+    activeType = type;
+    document.getElementById('btnGlobal').classList.toggle('active', type === 'global');
+    document.getElementById('btnWeekly').classList.toggle('active', type === 'weekly');
+    try {
+      const data = await api.get('/leaderboard/' + type);
+      renderPodium(data.board.slice(0, 3));
+      renderTable(data.board);
+    } catch(e) {
+      document.getElementById('lbBody').innerHTML = '<div style="padding:40px;text-align:center;color:var(--text-muted)">Could not load leaderboard. Make sure the server is running.</div>';
+      document.getElementById('podium').innerHTML = '<div style="color:var(--text-muted);padding:20px;text-align:center">No data available.</div>';
+    }
+  }
+
+  function renderPodium(top3) {
+    if (top3.length === 0) { document.getElementById('podium').innerHTML = '<p style="color:var(--text-muted)">No players yet!</p>'; return; }
+    const cards = ['second','first','third'];
+    const trophies = ['🥈','🥇','🥉'];
+    const heights = ['120px','150px','100px'];
+    const reordered = top3.length >= 2 ? [top3[1], top3[0], top3[2] || top3[0]] : top3;
+    document.getElementById('podium').innerHTML = cards.map((cls, i) => {
+      const u = reordered[i];
+      if (!u) return '';
+      return `<div class="podium-card ${cls}" style="flex-direction:column;display:flex;align-items:center;min-height:${heights[i]}">
+        <div class="podium-trophy">${trophies[i]}</div>
+        <div class="podium-avatar">${u.avatar || '🧑‍💻'}</div>
+        <div class="podium-name">${u.name}</div>
+        <div class="podium-xp">⭐ ${u.xp} XP</div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderTable(board) {
+    const body = document.getElementById('lbBody');
+    if (!board || board.length === 0) { body.innerHTML = '<div style="padding:40px;text-align:center;color:var(--text-muted)">No players yet!</div>'; return; }
+    const myId = currentUser ? currentUser._id : null;
+    body.innerHTML = board.map(u => {
+      const isCurrent = myId && u._id === myId;
+      return `<div class="lb-row ${isCurrent ? 'current-user' : ''}" style="animation-delay:${u.rank * 0.03}s">
+        <span class="lb-rank ${u.rank===1?'rank-1':u.rank===2?'rank-2':u.rank===3?'rank-3':''}">${u.rank===1?'🥇':u.rank===2?'🥈':u.rank===3?'🥉':u.rank}</span>
+        <div class="lb-name">
+          <span style="font-size:1.3rem">${u.avatar || '🧑‍💻'}</span>
+          <div>
+            <div>${u.name}${isCurrent ? ' <span class="badge badge-blue">You</span>' : ''}</div>
+            <div style="font-size:0.75rem;color:var(--text-muted)">Level ${u.level}</div>
+          </div>
+        </div>
+        <span style="text-align:right;color:var(--neon-yellow);font-weight:700">⭐ ${u.xp}</span>
+        <span style="text-align:right;color:var(--neon-green)">${u.levelsCompleted} levels</span>
+        <span style="text-align:right;font-size:1.2rem">${u.topBadge || '—'}</span>
+      </div>`;
+    }).join('');
+  }
+
+  loadBoard('global');
+</script>
+</body>
+</html>

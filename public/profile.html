@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile | Learnova</title>
+  <link rel="stylesheet" href="/css/global.css" />
+  <style>
+    .profile-page { max-width: 900px; margin: 0 auto; padding: 32px 24px 80px; }
+    .profile-main { display: grid; grid-template-columns: 280px 1fr; gap: 28px; align-items: start; }
+    @media(max-width:700px) { .profile-main { grid-template-columns: 1fr; } }
+    .avatar-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 28px; text-align: center; }
+    .avatar-display { width: 90px; height: 90px; border-radius: 50%; background: linear-gradient(135deg,var(--neon-blue),var(--neon-purple)); display: flex; align-items: center; justify-content: center; font-size: 2.8rem; margin: 0 auto 16px; border: 3px solid var(--neon-purple); cursor: pointer; transition: all 0.3s; }
+    .avatar-display:hover { box-shadow: var(--glow-purple); transform: scale(1.05); }
+    .avatar-picker { display: none; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 16px; }
+    .avatar-picker.open { display: grid; }
+    .avatar-opt { font-size: 1.5rem; padding: 8px; border-radius: 8px; cursor: pointer; background: var(--surface-2); border: 1px solid var(--border); text-align: center; transition: all 0.2s; }
+    .avatar-opt:hover { border-color: var(--neon-purple); background: rgba(177,79,255,0.1); }
+    .avatar-opt.selected { border-color: var(--neon-blue); background: rgba(0,212,255,0.15); }
+    .heatmap { display: grid; grid-template-columns: repeat(26, 1fr); gap: 3px; margin-top: 12px; }
+    .heat-cell { aspect-ratio: 1; border-radius: 2px; background: var(--surface-2); transition: all 0.2s; cursor: default; }
+    .heat-cell.l1 { background: rgba(0,212,255,0.2); }
+    .heat-cell.l2 { background: rgba(0,212,255,0.4); }
+    .heat-cell.l3 { background: rgba(0,212,255,0.7); }
+    .heat-cell.l4 { background: var(--neon-blue); }
+    .save-indicator { display: none; color: var(--neon-green); font-size: 0.85rem; margin-top: 8px; }
+    .save-indicator.show { display: block; }
+  </style>
+</head>
+<body>
+<div class="page-wrapper">
+  <div class="profile-page">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:28px">
+      <h1 style="font-size:2rem;font-weight:900">👤 <span class="gradient-text">My Profile</span></h1>
+      <button class="btn btn-ghost" onclick="doLogout()" style="color:var(--neon-pink);border-color:rgba(255,45,120,0.3)">🚪 Logout</button>
+    </div>
+
+    <div class="profile-main">
+      <!-- Left: Avatar + Stats -->
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <div class="avatar-section">
+          <div class="avatar-display" id="avatarDisplay" onclick="toggleAvatarPicker()" title="Click to change avatar">
+            <span id="avatarEmoji">🧑‍💻</span>
+          </div>
+          <div id="profileName" style="font-size:1.2rem;font-weight:800;margin-bottom:4px"></div>
+          <div id="profileEmail" style="font-size:0.82rem;color:var(--text-muted);margin-bottom:12px"></div>
+          <span class="badge badge-purple" id="profileLevel">Level 1</span>
+          <div class="avatar-picker" id="avatarPicker">
+            ${['🧑‍💻','👨‍💻','👩‍💻','🦊','🐼','🤖','🧙‍♂️','⚡','🔥','🦁','🐉','🦅','🎮','🛸','🔬','🎯','🏆','💎','🌟','👾'].map(e =>
+              `<div class="avatar-opt" onclick="selectAvatar('${e}')">${e}</div>`).join('')}
+          </div>
+          <p style="font-size:0.75rem;color:var(--text-dim);margin-top:10px">Click avatar to customize</p>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="card">
+          <h3 style="margin-bottom:16px">📊 Quick Stats</h3>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;justify-content:space-between;font-size:0.9rem">
+              <span style="color:var(--text-muted)">Total XP</span>
+              <span style="font-weight:700;color:var(--neon-yellow)" id="qXP">0</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:0.9rem">
+              <span style="color:var(--text-muted)">Level</span>
+              <span style="font-weight:700;color:var(--neon-purple)" id="qLevel">1</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:0.9rem">
+              <span style="color:var(--text-muted)">Streak</span>
+              <span style="font-weight:700;color:var(--neon-yellow)" id="qStreak">0 🔥</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:0.9rem">
+              <span style="color:var(--text-muted)">Levels Completed</span>
+              <span style="font-weight:700;color:var(--neon-green)" id="qLevels">0</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:0.9rem">
+              <span style="color:var(--text-muted)">Badges Earned</span>
+              <span style="font-weight:700;color:var(--neon-blue)" id="qBadges">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Edit + Progress + Heatmap -->
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <!-- Edit Profile -->
+        <div class="card">
+          <h3 style="margin-bottom:20px">✏️ Edit Profile</h3>
+          <div class="form-group">
+            <label class="form-label">Display Name</label>
+            <input type="text" class="form-input" id="editName" placeholder="Your name" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Bio</label>
+            <textarea class="form-input" id="editBio" rows="3" placeholder="Tell us about yourself..." style="resize:vertical"></textarea>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <button class="btn btn-primary" onclick="saveProfile()">💾 Save Changes</button>
+            <div class="save-indicator" id="saveIndicator">✅ Saved!</div>
+          </div>
+        </div>
+
+        <!-- Language Progress -->
+        <div class="card">
+          <h3 style="margin-bottom:16px">📚 Language Progress</h3>
+          <div id="langProgressProfile"></div>
+        </div>
+
+        <!-- Activity Heatmap -->
+        <div class="card">
+          <h3 style="margin-bottom:8px">📅 Activity (Last 6 Months)</h3>
+          <p style="font-size:0.78rem;color:var(--text-muted);margin-bottom:12px">Each cell = one day. Darker = more levels completed.</p>
+          <div class="heatmap" id="heatmap"></div>
+          <div style="display:flex;align-items:center;gap:6px;margin-top:10px;font-size:0.75rem;color:var(--text-muted)">
+            Less
+            <div style="width:10px;height:10px;border-radius:2px;background:var(--surface-2)"></div>
+            <div style="width:10px;height:10px;border-radius:2px;background:rgba(0,212,255,0.2)"></div>
+            <div style="width:10px;height:10px;border-radius:2px;background:rgba(0,212,255,0.5)"></div>
+            <div style="width:10px;height:10px;border-radius:2px;background:var(--neon-blue)"></div>
+            More
+          </div>
+        </div>
+
+        <!-- Badges -->
+        <div class="card">
+          <h3 style="margin-bottom:16px">🎖 Earned Badges</h3>
+          <div class="badge-row" id="profileBadges">
+            <span style="color:var(--text-muted);font-size:0.88rem">No badges yet. Complete levels to earn them!</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/data.js"></script>
+<script src="/js/nav.js"></script>
+<script>
+  Auth.requireAuth();
+  let user = Auth.getUser();
+  let selectedAvatar = user.avatar || '🧑‍💻';
+
+  function populatePage() {
+    document.getElementById('avatarEmoji').textContent = user.avatar || '🧑‍💻';
+    document.getElementById('profileName').textContent = user.name;
+    document.getElementById('profileEmail').textContent = user.email;
+    document.getElementById('profileLevel').textContent = 'Level ' + (user.level || 1);
+    document.getElementById('editName').value = user.name || '';
+    document.getElementById('editBio').value = user.bio || '';
+    document.getElementById('qXP').textContent = user.xp || 0;
+    document.getElementById('qLevel').textContent = user.level || 1;
+    document.getElementById('qStreak').textContent = (user.streak || 0) + ' 🔥';
+    document.getElementById('qLevels').textContent = (user.completedLevels || []).length;
+    document.getElementById('qBadges').textContent = (user.badges || []).length;
+
+    // Lang progress
+    const completed = user.completedLevels || [];
+    document.getElementById('langProgressProfile').innerHTML = ['c','cpp','python'].map(lang => {
+      const cnt = completed.filter(cl => cl.language === lang).length;
+      const pct = Math.round((cnt/7)*100);
+      const info = LearnovaData.languages[lang];
+      return `<div style="margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;font-size:0.9rem;margin-bottom:6px">
+          <span>${info.icon} ${info.name}</span>
+          <span style="color:var(--neon-green);font-weight:700">${cnt}/7 (${pct}%)</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      </div>`;
+    }).join('');
+
+    // Badges
+    const badges = user.badges || [];
+    if (badges.length > 0) {
+      document.getElementById('profileBadges').innerHTML = badges.map(b =>
+        `<div class="achievement-badge earned" style="width:130px">
+          <div class="badge-icon">${b.icon}</div>
+          <div class="badge-name">${b.name}</div>
+        </div>`).join('');
+    }
+
+    // Heatmap
+    renderHeatmap();
+  }
+
+  function renderHeatmap() {
+    const heatmap = document.getElementById('heatmap');
+    const completedByDate = {};
+    (user.completedLevels || []).forEach(cl => {
+      if (cl.completedAt) {
+        const d = new Date(cl.completedAt).toDateString();
+        completedByDate[d] = (completedByDate[d] || 0) + 1;
+      }
+    });
+    const cells = [];
+    const today = new Date();
+    for (let i = 181; i >= 0; i--) {
+      const d = new Date(today);
+      d.setDate(today.getDate() - i);
+      const key = d.toDateString();
+      const count = completedByDate[key] || 0;
+      const lvl = count === 0 ? '' : count === 1 ? 'l1' : count === 2 ? 'l2' : count >= 3 ? 'l4' : 'l3';
+      cells.push(`<div class="heat-cell ${lvl}" title="${d.toLocaleDateString()}: ${count} levels"></div>`);
+    }
+    heatmap.innerHTML = cells.join('');
+  }
+
+  function toggleAvatarPicker() {
+    document.getElementById('avatarPicker').classList.toggle('open');
+    // Mark selected
+    document.querySelectorAll('.avatar-opt').forEach(el => {
+      el.classList.toggle('selected', el.textContent === selectedAvatar);
+    });
+  }
+
+  function selectAvatar(emoji) {
+    selectedAvatar = emoji;
+    document.getElementById('avatarEmoji').textContent = emoji;
+    document.querySelectorAll('.avatar-opt').forEach(el => el.classList.toggle('selected', el.textContent === emoji));
+  }
+
+  async function saveProfile() {
+    const name = document.getElementById('editName').value.trim();
+    const bio = document.getElementById('editBio').value.trim();
+    if (!name) return alert('Name cannot be empty.');
+    try {
+      const data = await api.put('/user/' + user._id, { name, bio, avatar: selectedAvatar });
+      Auth.updateUser({ name, bio, avatar: selectedAvatar });
+      user = Auth.getUser();
+      document.getElementById('profileName').textContent = name;
+      document.getElementById('avatarEmoji').textContent = selectedAvatar;
+      document.getElementById('avatarPicker').classList.remove('open');
+      const ind = document.getElementById('saveIndicator');
+      ind.classList.add('show');
+      setTimeout(() => ind.classList.remove('show'), 2500);
+    } catch(e) {
+      alert('Error saving: ' + e.message);
+    }
+  }
+
+  function doLogout() {
+    if (confirm('Are you sure you want to logout?')) Auth.logout();
+  }
+
+  populatePage();
+</script>
+</body>
+</html>

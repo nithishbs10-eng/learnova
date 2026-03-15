@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Learnova – Level Up Your Coding Skills Through Play</title>
+  <meta name="description" content="Learnova is a gamified programming learning platform. Learn C, C++, and Python through interactive games, challenges, and levels." />
+  <link rel="stylesheet" href="/css/global.css" />
+  <style>
+    .hero { position: relative; min-height: 100vh; display: flex; align-items: center; overflow: hidden;
+      background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(0,212,255,0.08) 0%, transparent 70%); }
+    .hero-content { position: relative; z-index: 2; text-align: center; padding: 100px 20px 60px; }
+    .hero-eyebrow { display: inline-flex; align-items: center; gap: 8px; background: rgba(0,212,255,0.1);
+      border: 1px solid rgba(0,212,255,0.3); border-radius: 20px; padding: 6px 16px;
+      font-size: 0.85rem; color: var(--neon-blue); margin-bottom: 28px; font-weight: 600; }
+    .hero-title { font-size: clamp(2.8rem, 8vw, 5.5rem); font-weight: 900; line-height: 1.05; margin-bottom: 24px; letter-spacing: -2px; }
+    .hero-sub { font-size: clamp(1rem, 2.5vw, 1.3rem); color: var(--text-muted); max-width: 600px; margin: 0 auto 40px; }
+    .hero-actions { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+    .hero-stats { display: flex; gap: 40px; justify-content: center; margin-top: 60px; flex-wrap: wrap; }
+    .hero-stat { text-align: center; }
+    .hero-stat-value { font-size: 2rem; font-weight: 900; }
+    .hero-stat-label { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
+    .feature-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 28px; transition: all 0.3s; }
+    .feature-card:hover { border-color: var(--neon-purple); transform: translateY(-4px); box-shadow: var(--glow-purple); }
+    .feature-icon { font-size: 2.2rem; margin-bottom: 16px; }
+    .feature-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; }
+    .feature-desc { font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; }
+    .lang-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 32px; text-align: center; cursor: pointer; transition: all 0.3s; position: relative; overflow: hidden; }
+    .lang-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple)); }
+    .lang-card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(0,0,0,0.4); border-color: var(--neon-blue); }
+    .lang-icon { font-size: 3rem; margin-bottom: 16px; }
+    .lang-title { font-size: 1.4rem; font-weight: 800; margin-bottom: 8px; }
+    .lang-desc { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 20px; }
+    .lb-mini { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; }
+    .lb-mini-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .lb-mini-row:last-child { border-bottom: none; }
+    .quest-banner { background: linear-gradient(135deg, rgba(177,79,255,0.15), rgba(0,212,255,0.1));
+      border: 1px solid rgba(177,79,255,0.3); border-radius: var(--radius-lg); padding: 32px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px; }
+    .floating-dots { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+    .dot { position: absolute; border-radius: 50%; animation: floatDot linear infinite; opacity: 0.15; }
+    @keyframes floatDot { 0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.15; } 90% { opacity: 0.15; } 100% { transform: translateY(-100px) rotate(360deg); opacity: 0; } }
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+    <!-- HERO -->
+    <section class="hero">
+      <canvas id="particles-canvas"></canvas>
+      <div class="floating-dots" id="floatingDots"></div>
+      <div class="container hero-content">
+        <div class="hero-eyebrow">🎮 Gamified Learning Platform</div>
+        <h1 class="hero-title">
+          <span class="gradient-text">Level Up</span><br>
+          Your Coding Skills<br>
+          Through <span class="gradient-text-green">Play</span>
+        </h1>
+        <p class="hero-sub">Learn C, C++, and Python through interactive games, challenges, and levels. Earn XP, badges, and climb the leaderboard.</p>
+        <div class="hero-actions">
+          <a href="/login.html?tab=signup" class="btn btn-primary btn-lg">🚀 Start Learning Free</a>
+          <a href="/leaderboard.html" class="btn btn-secondary btn-lg">🏆 View Leaderboard</a>
+        </div>
+        <div class="hero-stats stagger">
+          <div class="hero-stat">
+            <div class="hero-stat-value gradient-text">3</div>
+            <div class="hero-stat-label">Languages</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-value gradient-text">300</div>
+            <div class="hero-stat-label">Levels</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-value gradient-text">4</div>
+            <div class="hero-stat-label">Game Modes</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-value gradient-text">∞</div>
+            <div class="hero-stat-label">XP to Earn</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="section" style="background: var(--bg-2)">
+      <div class="container">
+        <h2 class="section-title gradient-text" style="text-align:center">Why Learnova?</h2>
+        <p class="section-sub" style="text-align:center">Everything you need to go from beginner to pro — gamified.</p>
+        <div class="features-grid stagger">
+          <div class="feature-card">
+            <div class="feature-icon">🎮</div>
+            <div class="feature-title">Gamified Learning</div>
+            <div class="feature-desc">Learn programming through quizzes, puzzles, and speed challenges — never boring again.</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">⭐</div>
+            <div class="feature-title">XP & Rewards</div>
+            <div class="feature-desc">Earn XP points, unlock badges, and level up your profile with every completed challenge.</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🔥</div>
+            <div class="feature-title">Daily Streaks</div>
+            <div class="feature-desc">Build daily learning habits. Maintain streaks and earn special rewards for consistency.</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🏆</div>
+            <div class="feature-title">Leaderboards</div>
+            <div class="feature-desc">Compete globally and weekly. See where you rank and challenge others to climb higher.</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🗺️</div>
+            <div class="feature-title">Adventure Map</div>
+            <div class="feature-desc">Navigate a visual level map. Unlock new territories as your coding skills grow.</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🤖</div>
+            <div class="feature-title">AI Assistant</div>
+            <div class="feature-desc">Stuck on a concept? Your AI code buddy gives real-time hints and explanations.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LANGUAGES -->
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title" style="text-align:center">Choose Your <span class="gradient-text">Language</span></h2>
+        <p class="section-sub" style="text-align:center">3 languages, 10 levels each — from absolute beginner to advanced.</p>
+        <div class="grid-3 stagger">
+          <div class="lang-card" onclick="window.location.href='/languages.html?lang=c'">
+            <div class="lang-icon">⚙️</div>
+            <div class="lang-title">C Programming</div>
+            <div class="lang-desc">Master the foundation of all modern languages. Learn memory, pointers, and systems thinking.</div>
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+              <span class="badge badge-blue">10 Levels</span>
+              <span class="badge badge-green">1000 XP</span>
+            </div>
+          </div>
+          <div class="lang-card" onclick="window.location.href='/languages.html?lang=cpp'">
+            <div class="lang-icon">🔷</div>
+            <div class="lang-title">C++ Programming</div>
+            <div class="lang-desc">Dive into OOP, templates, STL, and advanced concepts used in game dev and systems.</div>
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+              <span class="badge badge-purple">10 Levels</span>
+              <span class="badge badge-green">1000 XP</span>
+            </div>
+          </div>
+          <div class="lang-card" onclick="window.location.href='/languages.html?lang=python'">
+            <div class="lang-icon">🐍</div>
+            <div class="lang-title">Python</div>
+            <div class="lang-desc">The language of AI and data science. Clean syntax, powerful libraries, fast to learn.</div>
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+              <span class="badge badge-green">10 Levels</span>
+              <span class="badge badge-green">1000 XP</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME MODES -->
+    <section class="section" style="background: var(--bg-2)">
+      <div class="container">
+        <h2 class="section-title" style="text-align:center">🎯 Game <span class="gradient-text">Modes</span></h2>
+        <p class="section-sub" style="text-align:center">Four fun ways to test and reinforce your skills.</p>
+        <div class="grid-2 stagger">
+          <div class="card" style="display:flex;gap:20px;align-items:flex-start">
+            <div style="font-size:2rem;flex-shrink:0">🧠</div>
+            <div><strong>Quiz Mode</strong><p style="color:var(--text-muted);margin-top:6px;font-size:0.9rem">Answer multiple choice programming questions and learn from instant feedback.</p></div>
+          </div>
+          <div class="card" style="display:flex;gap:20px;align-items:flex-start">
+            <div style="font-size:2rem;flex-shrink:0">🐛</div>
+            <div><strong>Code Fix Mode</strong><p style="color:var(--text-muted);margin-top:6px;font-size:0.9rem">Find and fix bugs in real code snippets. Debug like a pro developer.</p></div>
+          </div>
+          <div class="card" style="display:flex;gap:20px;align-items:flex-start">
+            <div style="font-size:2rem;flex-shrink:0">🧩</div>
+            <div><strong>Puzzle Mode</strong><p style="color:var(--text-muted);margin-top:6px;font-size:0.9rem">Rearrange scrambled code blocks into the correct order. Think logically.</p></div>
+          </div>
+          <div class="card" style="display:flex;gap:20px;align-items:flex-start">
+            <div style="font-size:2rem;flex-shrink:0">⚡</div>
+            <div><strong>Speed Challenge</strong><p style="color:var(--text-muted);margin-top:6px;font-size:0.9rem">Race against the clock! Answer as many questions as possible before time runs out.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEADERBOARD PREVIEW + DAILY QUEST -->
+    <section class="section">
+      <div class="container">
+        <div class="grid-2" style="align-items:start">
+          <div>
+            <h2 style="margin-bottom:20px">🏆 Top <span class="gradient-text">Coders</span></h2>
+            <div class="lb-mini" id="lbPreview">
+              <div style="color:var(--text-muted);font-size:0.9rem">Loading leaderboard...</div>
+            </div>
+            <a href="/leaderboard.html" class="btn btn-secondary" style="margin-top:16px">View Full Leaderboard →</a>
+          </div>
+          <div>
+            <h2 style="margin-bottom:20px">📅 Daily <span class="gradient-text-green">Quest</span></h2>
+            <div class="quest-banner">
+              <div>
+                <div style="font-size:1.5rem;font-weight:800;margin-bottom:8px">🎯 Today's Challenge</div>
+                <p style="color:var(--text-muted);margin-bottom:16px">Complete a level in any language and earn bonus XP!</p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <span class="badge badge-yellow">+50 Bonus XP</span>
+                  <span class="badge badge-purple">🔥 Streak Reward</span>
+                </div>
+              </div>
+              <a href="/login.html" class="btn btn-primary">Start Quest →</a>
+            </div>
+            <div style="margin-top:24px">
+              <h3 style="margin-bottom:16px">🎖 Recent Achievements</h3>
+              <div style="display:flex;gap:12px;flex-wrap:wrap">
+                <div class="achievement-badge earned" style="width:110px">
+                  <div class="badge-icon">🥇</div><div class="badge-name">First Step</div>
+                </div>
+                <div class="achievement-badge earned" style="width:110px">
+                  <div class="badge-icon">🔥</div><div class="badge-name">3-Day Streak</div>
+                </div>
+                <div class="achievement-badge locked" style="width:110px">
+                  <div class="badge-icon">⚔️</div><div class="badge-name">Code Warrior</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="section" style="background:linear-gradient(135deg, rgba(0,212,255,0.08) 0%, rgba(177,79,255,0.08) 100%);text-align:center">
+      <div class="container">
+        <h2 class="hero-title" style="font-size:clamp(2rem,5vw,3.5rem)">Ready to <span class="gradient-text">Level Up?</span></h2>
+        <p style="color:var(--text-muted);margin-bottom:36px;font-size:1.1rem">Join thousands of coders leveling up their skills every day.</p>
+        <a href="/login.html?tab=signup" class="btn btn-primary btn-lg">🚀 Create Free Account</a>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer style="background:var(--surface);border-top:1px solid var(--border);padding:32px 0;text-align:center">
+      <div class="container">
+        <div class="nav-logo" style="font-size:1.4rem;margin-bottom:12px">🎮 Learnova</div>
+        <p style="color:var(--text-muted);font-size:0.88rem">Level Up Your Coding Skills Through Play · learnova.com</p>
+      </div>
+    </footer>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/nav.js"></script>
+  <script>
+    // Floating dots
+    const dotsContainer = document.getElementById('floatingDots');
+    const colors = ['#00d4ff', '#b14fff', '#00ff88', '#ffd93d'];
+    for (let i = 0; i < 20; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'dot';
+      const size = Math.random() * 6 + 2;
+      dot.style.cssText = `width:${size}px;height:${size}px;background:${colors[Math.floor(Math.random()*4)]};
+        left:${Math.random()*100}%;animation-duration:${Math.random()*15+10}s;animation-delay:${Math.random()*10}s`;
+      dotsContainer.appendChild(dot);
+    }
+
+    // Leaderboard preview
+    async function loadLBPreview() {
+      try {
+        const data = await api.get('/leaderboard/global');
+        const top5 = data.board.slice(0, 5);
+        document.getElementById('lbPreview').innerHTML = top5.map((u, i) => `
+          <div class="lb-mini-row">
+            <span class="lb-rank ${i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':''}">${i===0?'🥇':i===1?'🥈':i===2?'🥉':u.rank}</span>
+            <span style="font-size:1.3rem">${u.avatar || '🧑‍💻'}</span>
+            <span style="flex:1;font-weight:600">${u.name}</span>
+            <span style="color:var(--neon-yellow);font-weight:700">⭐ ${u.xp}</span>
+          </div>`).join('');
+      } catch(e) {
+        document.getElementById('lbPreview').innerHTML = '<p style="color:var(--text-muted);font-size:0.88rem">No users yet. Sign up and be #1!</p>';
+      }
+    }
+    loadLBPreview();
+  </script>
+</body>
+</html>
