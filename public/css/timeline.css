@@ -1,0 +1,142 @@
+/* Timeline & Alternate Timeline Styles */
+
+.timeline-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid var(--border);
+    padding: 12px 20px;
+    border-radius: var(--radius);
+    margin-bottom: 20px;
+    backdrop-filter: blur(10px);
+}
+
+.timeline-era-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.era-badge {
+    background: var(--neon-purple);
+    color: white;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.stability-container {
+    flex: 1;
+    max-width: 250px;
+    margin-left: 20px;
+}
+
+.stability-label {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.stability-bar {
+    height: 6px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.stability-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--neon-blue), var(--neon-green));
+    transition: width 0.5s cubic-bezier(0.17, 0.67, 0.83, 0.67), background 0.3s;
+}
+
+.stability-fill.unstable {
+    background: linear-gradient(90deg, var(--neon-pink), var(--neon-yellow));
+    animation: pulse-red 1s infinite;
+}
+
+/* Glitch Effect */
+@keyframes glitch {
+    0% { transform: translate(0); }
+    10% { transform: translate(-2px, 2px); }
+    20% { transform: translate(-2px, -2px); }
+    30% { transform: translate(2px, 2px); }
+    40% { transform: translate(2px, -2px); }
+    50% { transform: translate(-2px, 2px); clip-path: inset(10% 0 30% 0); }
+    60% { transform: translate(2px, -2px); clip-path: inset(40% 0 10% 0); }
+    70% { transform: translate(-2px, 2px); }
+    80% { transform: translate(2px, -2px); }
+    90% { transform: translate(-2px, -2px); }
+    100% { transform: translate(0); }
+}
+
+.glitch-active {
+    animation: glitch 0.3s ease-in-out;
+    filter: hue-rotate(90deg) contrast(1.5);
+}
+
+.alternate-timeline-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 0, 100, 0.05);
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0;
+    transition: opacity 0.5s;
+    background-image: repeating-linear-gradient(0deg, rgba(0,0,0,0.1) 0px, rgba(0,0,0,0.1) 1px, transparent 1px, transparent 2px);
+}
+
+.alternate-timeline-overlay.active {
+    opacity: 1;
+}
+
+@keyframes pulse-red {
+    0% { background-color: var(--neon-pink); }
+    50% { background-color: #ff0000; }
+    100% { background-color: var(--neon-pink); }
+}
+
+/* Boss Battle Theme */
+body.boss-battle-active {
+    --neon-blue: #ff2d78; /* Shift to hostile pink/red */
+    --neon-purple: #9d00ff;
+    --border: rgba(255, 45, 120, 0.3);
+}
+
+body.boss-battle-active::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    box-shadow: inset 0 0 150px rgba(255, 45, 120, 0.2);
+    pointer-events: none;
+    z-index: 9999;
+    animation: vignettePulse 4s infinite;
+}
+
+@keyframes vignettePulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 0.6; }
+}
+
+.npc-boss-glow {
+    filter: drop-shadow(0 0 15px var(--neon-pink)) saturate(1.5);
+    transform: scale(1.1);
+}
+
+.boss-narrative {
+    border-left: 4px solid var(--neon-pink) !important;
+    background: rgba(255, 45, 120, 0.05) !important;
+}
+
+.boss-puzzle-card {
+    border-width: 2px;
+    box-shadow: 0 0 40px rgba(255, 45, 120, 0.3) !important;
+}

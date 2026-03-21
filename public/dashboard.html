@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dashboard | Learnova</title>
   <link rel="stylesheet" href="/css/global.css" />
+  <link rel="stylesheet" href="/css/dna.css" />
   <style>
     .dash-header { padding: 40px 0 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
     .dash-welcome { font-size: clamp(1.4rem,4vw,2rem); font-weight: 800; }
@@ -42,6 +43,21 @@
       border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; color: var(--text-dim); transition: all 0.3s; }
     .streak-day.done { background: rgba(0,255,136,0.2); border-color: var(--neon-green); color: var(--neon-green); }
     .streak-day.today { background: rgba(255,217,61,0.2); border-color: var(--neon-yellow); color: var(--neon-yellow); }
+
+    /* Boss Node Styles */
+    .level-node.boss-node {
+        width: 64px; height: 64px;
+        border: 2px solid var(--neon-pink);
+        box-shadow: 0 0 15px rgba(255, 45, 120, 0.3);
+        font-size: 1.2rem;
+    }
+    .level-node.boss-node.active {
+        animation: pulse-boss 2s infinite;
+    }
+    @keyframes pulse-boss {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(255,45,120,0.4); }
+        50% { box-shadow: 0 0 0 15px rgba(255,45,120,0); }
+    }
   </style>
 </head>
 <body>
@@ -63,7 +79,12 @@
       <div class="stats-row stagger" id="statsRow">
         <div class="stat-card"><div class="stat-value gradient-text" id="statXP">0</div><div class="stat-label">Total XP</div></div>
         <div class="stat-card"><div class="stat-value" style="color:var(--neon-purple)" id="statLevel">1</div><div class="stat-label">Level</div></div>
-        <div class="stat-card"><div class="stat-value" style="color:var(--neon-yellow)" id="statStreak">0🔥</div><div class="stat-label">Day Streak</div></div>
+        <div class="stat-card" id="powerInventoryCard">
+          <div style="display:flex; gap:8px; justify-content:center; margin-bottom:4px" id="dashPowers">
+            <span>⏳0</span> <span>🔎0</span> <span>💎0</span>
+          </div>
+          <div class="stat-label">Powers Inventory</div>
+        </div>
         <div class="stat-card"><div class="stat-value" style="color:var(--neon-green)" id="statLevels">0</div><div class="stat-label">Levels Done</div></div>
       </div>
 
@@ -110,20 +131,13 @@
                 <div style="font-size:0.82rem;color:var(--text-muted);margin-top:8px" id="xpPct">0% complete</div>
               </div>
             </div>
-            <!-- Language Progress -->
-            <div>
-              <div class="lang-progress-item">
-                <div class="lang-progress-header"><span>⚙️ C</span><span id="cPct">0/7</span></div>
-                <div class="progress-bar"><div class="progress-fill" id="cBar" style="width:0%"></div></div>
-              </div>
-              <div class="lang-progress-item">
-                <div class="lang-progress-header"><span>🔷 C++</span><span id="cppPct">0/7</span></div>
-                <div class="progress-bar"><div class="progress-fill" id="cppBar" style="width:0%"></div></div>
-              </div>
-              <div class="lang-progress-item">
-                <div class="lang-progress-header"><span>🐍 Python</span><span id="pyPct">0/7</span></div>
-                <div class="progress-bar"><div class="progress-fill" id="pyBar" style="width:0%"></div></div>
-              </div>
+
+            <!-- Skill DNA Section (Replaces bars) -->
+            <div style="margin-top:20px; text-align:center;">
+                <h4 style="margin-bottom:12px; font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase;">Your Skill DNA</h4>
+                <div id="dnaContainer" class="dna-container">
+                    <!-- DNA rendering happens here -->
+                </div>
             </div>
           </div>
 
@@ -137,7 +151,9 @@
               </div>
               <div class="progress-bar" style="height:6px"><div class="progress-fill" id="questBar" style="width:0%"></div></div>
             </div>
-            <div class="streak-bar" id="streakBar"></div>
+            <div id="powerTips" style="font-size:0.75rem; color:var(--text-muted); text-align:center; margin-top:10px">
+              Tip: Reach 80% score to earn new powers!
+            </div>
           </div>
 
           <!-- Badges -->
@@ -158,6 +174,7 @@
   <script src="/js/data.js"></script>
   <script src="/js/nav.js"></script>
   <script src="/js/rewards.js"></script>
+  <script src="/js/dna-viewer.js"></script>
   <script>
     Auth.requireAuth();
     const user = Auth.getUser();
@@ -169,8 +186,17 @@
     document.getElementById('dashSubtitle').textContent = `Level ${user.level || 1} Coder • Keep going! 🚀`;
     document.getElementById('statXP').textContent = user.xp || 0;
     document.getElementById('statLevel').textContent = user.level || 1;
-    document.getElementById('statStreak').textContent = (user.streak || 0) + '🔥';
     document.getElementById('statLevels').textContent = (user.completedLevels || []).length;
+    
+    function updateDashPowers() {
+      const p = user.powers || { timeFreeze: 0, hintVision: 0, doubleXp: 0 };
+      document.getElementById('dashPowers').innerHTML = `
+        <span title="Time Freeze">⏳${p.timeFreeze}</span>
+        <span title="Hint Vision">🔎${p.hintVision}</span>
+        <span title="Double XP">💎${p.doubleXp}</span>
+      `;
+    }
+    updateDashPowers();
 
     // XP Ring
     function updateXPRing(xp) {
@@ -183,37 +209,20 @@
     }
     updateXPRing(user.xp || 0);
 
-    // Language progress bars
-    function updateLangBars() {
-      const completed = user.completedLevels || [];
-      ['c','cpp','python'].forEach(lang => {
-        const cnt = completed.filter(cl => cl.language === lang).length;
-        const pct = Math.round((cnt / 7) * 100);
-        const id = lang === 'cpp' ? 'cpp' : lang === 'python' ? 'py' : 'c';
-        document.getElementById(id + 'Pct').textContent = cnt + '/7';
-        document.getElementById(id + 'Bar').style.width = pct + '%';
-      });
+    // Skill DNA
+    function updateDNA() {
+      DNAViewer.init('dnaContainer', user);
     }
-    updateLangBars();
+    updateDNA();
 
-    // Streak days
-    function renderStreakBar() {
-      const days = ['M','T','W','T','F','S','S'];
-      const streak = user.streak || 0;
-      const bar = document.getElementById('streakBar');
-      bar.innerHTML = days.map((d, i) => {
-        const cls = i < streak - 1 ? 'done' : i === streak - 1 ? 'today' : '';
-        return `<div class="streak-day ${cls}">${d}</div>`;
-      }).join('');
-    }
-    renderStreakBar();
+    // Streak logic removed - replaced by Power-Ups
 
     // Badges
     function renderBadges() {
       const badges = user.badges || [];
       if (badges.length === 0) return;
       document.getElementById('badgeRow').innerHTML = badges.map(b =>
-        `<div class="badge-mini" title="${b.name}">${b.icon}</div>`).join('');
+        `<div class="badge-mini" data-tooltip="${b.name}">${b.icon}</div>`).join('');
     }
     renderBadges();
 
@@ -238,12 +247,13 @@
         const row = document.createElement('div');
         row.className = `level-row ${isRight ? 'right' : ''}`;
 
-        const statusIcon = status === 'done' ? '✅' : status === 'active' ? '▶' : '🔒';
+        const isBoss = data.bossIndices.includes(levelNum);
+        const statusIcon = isBoss ? '💀' : (status === 'done' ? '✅' : status === 'active' ? '▶' : '🔒');
         const nodeAction = status !== 'locked' ? `onclick="window.location.href='/levels.html?lang=${currentLang}&level=${levelNum}'"` : '';
 
         row.innerHTML = `
-          <div class="level-node ${status}" ${nodeAction} title="${title}">
-            ${status === 'done' ? '✓' : levelNum}
+          <div class="level-node ${status} ${isBoss ? 'boss-node' : ''}" ${nodeAction} title="${title}">
+            ${status === 'done' ? '✓' : (isBoss ? '💀' : levelNum)}
           </div>
           <div class="${isRight ? 'level-connector done' : 'level-connector ' + (status !== 'locked' ? 'done' : '')}"></div>
           <div class="level-info ${isRight ? 'right-align' : ''}">

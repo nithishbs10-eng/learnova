@@ -3,8 +3,21 @@ const Rewards = {
   async completeLevel(language, levelNumber, score) {
     try {
       const data = await api.post('/progress/complete', { language, levelNumber, score });
-      Auth.updateUser({ xp: data.totalXp, level: data.level, completedLevels: data.completedLevels });
+      
+      // Update local user state including new powers
+      Auth.updateUser({ 
+          xp: data.totalXp, 
+          level: data.level, 
+          completedLevels: data.completedLevels,
+          powers: data.powers 
+      });
+
       Toast.xp(data.xpEarned);
+
+      if (data.powerEarned) {
+          setTimeout(() => Toast.show(`Power Earned: ${data.powerEarned}! ⚡`, '🎁'), 400);
+      }
+
       if (data.level > (Auth.getUser().level || 1)) {
         setTimeout(() => Toast.levelUp(data.level), 800);
       }
@@ -34,6 +47,12 @@ const Rewards = {
     const completed = this.getCompletedCount(language);
     if (levelNumber === completed + 1) return 'active';
     if (levelNumber <= completed) return 'done';
+    
+    // Check if previous levels include a boss that isn't done
+    const bossIndices = [33, 66, 100];
+    const pendingBoss = bossIndices.find(idx => idx < levelNumber && !this.isLevelCompleted(language, idx));
+    if (pendingBoss) return 'locked';
+
     return 'locked';
   },
 

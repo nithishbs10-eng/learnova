@@ -58,7 +58,7 @@
         <h1 class="hero-title">
           <span class="gradient-text">Level Up</span><br>
           Your Coding Skills<br>
-          Through <span class="gradient-text-green">Play</span>
+          Through <span class="gradient-text-green" id="typingTarget">Play</span>
         </h1>
         <p class="hero-sub">Learn C, C++, and Python through interactive games, challenges, and levels. Earn XP, badges, and climb the leaderboard.</p>
         <div class="hero-actions">
@@ -67,15 +67,15 @@
         </div>
         <div class="hero-stats stagger">
           <div class="hero-stat">
-            <div class="hero-stat-value gradient-text">3</div>
+            <div class="hero-stat-value gradient-text" data-count="3">0</div>
             <div class="hero-stat-label">Languages</div>
           </div>
           <div class="hero-stat">
-            <div class="hero-stat-value gradient-text">300</div>
+            <div class="hero-stat-value gradient-text" data-count="300">0</div>
             <div class="hero-stat-label">Levels</div>
           </div>
           <div class="hero-stat">
-            <div class="hero-stat-value gradient-text">4</div>
+            <div class="hero-stat-value gradient-text" data-count="4">0</div>
             <div class="hero-stat-label">Game Modes</div>
           </div>
           <div class="hero-stat">
@@ -241,13 +241,7 @@
       </div>
     </section>
 
-    <!-- FOOTER -->
-    <footer style="background:var(--surface);border-top:1px solid var(--border);padding:32px 0;text-align:center">
-      <div class="container">
-        <div class="nav-logo" style="font-size:1.4rem;margin-bottom:12px">🎮 Learnova</div>
-        <p style="color:var(--text-muted);font-size:0.88rem">Level Up Your Coding Skills Through Play · learnova.com</p>
-      </div>
-    </footer>
+    <!-- Footer injected by nav.js -->
   </div>
 
   <script src="/js/api.js"></script>
@@ -265,6 +259,46 @@
         left:${Math.random()*100}%;animation-duration:${Math.random()*15+10}s;animation-delay:${Math.random()*10}s`;
       dotsContainer.appendChild(dot);
     }
+
+    // Animated typing effect
+    const typingWords = ['Play', 'Games', 'Challenges', 'Fun'];
+    let wordIdx = 0;
+    const typingEl = document.getElementById('typingTarget');
+    function typeWord() {
+      wordIdx = (wordIdx + 1) % typingWords.length;
+      const word = typingWords[wordIdx];
+      typingEl.style.opacity = '0';
+      typingEl.style.transform = 'translateY(8px)';
+      setTimeout(() => {
+        typingEl.textContent = word;
+        typingEl.style.transition = 'all 0.4s ease';
+        typingEl.style.opacity = '1';
+        typingEl.style.transform = 'translateY(0)';
+      }, 300);
+    }
+    setInterval(typeWord, 2500);
+
+    // Animated counters
+    function animateCounters() {
+      document.querySelectorAll('[data-count]').forEach(el => {
+        const target = parseInt(el.dataset.count);
+        const duration = 1500;
+        const start = performance.now();
+        function tick(now) {
+          const elapsed = now - start;
+          const progress = Math.min(elapsed / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          el.textContent = Math.round(target * eased);
+          if (progress < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      });
+    }
+    // Trigger counters when hero is visible
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { animateCounters(); observer.disconnect(); } });
+    }, { threshold: 0.3 });
+    observer.observe(document.querySelector('.hero-stats'));
 
     // Leaderboard preview
     async function loadLBPreview() {

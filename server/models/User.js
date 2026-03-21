@@ -9,6 +9,11 @@ const userSchema = new mongoose.Schema({
   xp: { type: Number, default: 0 },
   level: { type: Number, default: 1 },
   streak: { type: Number, default: 0 },
+  powers: {
+    timeFreeze: { type: Number, default: 0 },
+    hintVision: { type: Number, default: 0 },
+    doubleXp: { type: Number, default: 0 }
+  },
   lastLogin: { type: Date, default: Date.now },
   weeklyXp: { type: Number, default: 0 },
   weeklyXpReset: { type: Date, default: Date.now },

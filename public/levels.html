@@ -4,6 +4,8 @@
   <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Level Challenge | Learnova</title>
   <link rel="stylesheet" href="/css/global.css" />
+  <link rel="stylesheet" href="/css/story.css" />
+  <link rel="stylesheet" href="/css/timeline.css" />
   <style>
     .level-page { max-width: 860px; margin: 0 auto; padding: 32px 24px 80px; }
     .level-breadcrumb { display: flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 0.88rem; margin-bottom: 24px; }
@@ -25,10 +27,48 @@
     .mode-icon { font-size: 1.5rem; margin-bottom: 8px; }
     .mode-name { font-weight: 700; font-size: 0.92rem; }
     .mode-desc { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; }
-    .game-area { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 28px; min-height: 260px; }
+    .game-area { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 28px; min-height: 260px; transition: all 0.3s; }
     .next-level-card { background: linear-gradient(135deg, rgba(0,255,136,0.1), rgba(0,212,255,0.05));
       border: 1px solid rgba(0,255,136,0.3); border-radius: var(--radius-lg); padding: 28px; text-align: center; }
-    .speed-area { }
+    
+    .focussed-game { 
+      border-color: var(--neon-blue); 
+      box-shadow: 0 0 50px rgba(0,229,255,0.15);
+      margin-top: 40px; 
+    }
+    .game-exit-btn {
+      margin-bottom: 20px;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+      transition: var(--transition);
+    }
+    .game-exit-btn:hover { color: var(--neon-pink); }
+    
+    .notes-container {
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .notes-container h3 {
+      color: var(--neon-blue);
+      margin: 24px 0 12px;
+      font-size: 1.25rem;
+      border-left: 3px solid var(--neon-blue);
+      padding-left: 12px;
+    }
+    .notes-container ul {
+      margin: 12px 0;
+      padding-left: 20px;
+    }
+    .notes-container li {
+      margin-bottom: 8px;
+    }
+    .notes-container strong {
+      color: var(--neon-purple);
+    }
   </style>
 </head>
 <body>
@@ -40,35 +80,48 @@
       <span id="breadLang">C</span> / <span id="breadLevel">Level 1</span>
     </div>
 
-    <!-- Header -->
-    <div class="level-header">
-      <div>
-        <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
-          <span id="levelIcon" style="font-size:2rem">⚙️</span>
-          <h1 id="levelTitle" style="font-size:1.8rem;font-weight:900"></h1>
+    <!-- Wrapper for elements to hide during game -->
+    <div id="viewSetup">
+      <!-- Header -->
+      <div class="level-header">
+        <div>
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+            <span id="levelIcon" style="font-size:2rem">⚙️</span>
+            <h1 id="levelTitle" style="font-size:1.8rem;font-weight:900"></h1>
+          </div>
+          <p id="levelDesc" style="color:var(--text-muted)"></p>
         </div>
-        <p id="levelDesc" style="color:var(--text-muted)"></p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <span class="badge badge-yellow">+100 XP</span>
+          <span class="badge badge-blue" id="levelBadge">Level 1</span>
+        </div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <span class="badge badge-yellow">+100 XP</span>
-        <span class="badge badge-blue" id="levelBadge">Level 1</span>
+  
+      <!-- Tabs -->
+      <div class="level-tabs">
+        <div class="tabs">
+          <button class="tab active" id="tabTutorial" onclick="switchLevelTab('tutorial')">📘 Tutorial</button>
+          <button class="tab" id="tabChallenge" onclick="switchLevelTab('challenge')">🎯 Challenge</button>
+          <button class="tab" id="tabResults" onclick="switchLevelTab('results')">🏆 Results</button>
+        </div>
       </div>
     </div>
 
-    <!-- Tabs -->
-    <div class="level-tabs">
-      <div class="tabs">
-        <button class="tab active" id="tabTutorial" onclick="switchLevelTab('tutorial')">📘 Tutorial</button>
-        <button class="tab" id="tabChallenge" onclick="switchLevelTab('challenge')">🎯 Challenge</button>
-        <button class="tab" id="tabResults" onclick="switchLevelTab('results')">🏆 Results</button>
-      </div>
-    </div>
+    <!-- Knowledge Time Travel: Timeline Section -->
+    <div id="timelineContainer"></div>
+
+    <!-- NPC Narrative Section -->
+    <div id="npcContainer"></div>
 
     <!-- Tutorial Tab -->
     <div class="tab-content active" id="tabTutorialContent">
       <div class="card">
+        <div class="tutorial-header" style="display:flex; align-items:center; gap:12px; margin-bottom:20px; padding-bottom:12px; border-bottom:1px solid var(--border);">
+           <span id="tutIcon" style="font-size: 1.5rem">📖</span>
+           <h2 id="tutTitle" class="gradient-text" style="font-size: 1.4rem">Study Guide</h2>
+        </div>
         <div class="tutorial-body" id="tutorialHTML"></div>
-        <div style="margin-top:24px;display:flex;justify-content:flex-end">
+        <div style="margin-top:32px;display:flex;justify-content:flex-end">
           <button class="btn btn-primary" onclick="switchLevelTab('challenge')">Start Challenge →</button>
         </div>
       </div>
@@ -77,7 +130,9 @@
     <!-- Challenge Tab -->
     <div class="tab-content" id="tabChallengeContent">
       <div style="margin-bottom:20px">
-        <h3 style="margin-bottom:12px">Select Game Mode:</h3>
+        <div style="margin-bottom:12px">
+          <h3>Select Game Mode:</h3>
+        </div>
         <div class="challenge-modes">
           <div class="mode-btn selected" id="modeQuiz" onclick="selectMode('quiz')">
             <div class="mode-icon">🧠</div>
@@ -100,12 +155,12 @@
             <div class="mode-desc">Arrange code in order</div>
           </div>
         </div>
+
       </div>
       <div class="game-area" id="gameArea">
         <div style="text-align:center;padding:40px 0;color:var(--text-muted)">
           <div style="font-size:2.5rem;margin-bottom:12px">🎯</div>
-          <p>Select a mode and click Start!</p>
-          <button class="btn btn-primary" style="margin-top:16px" onclick="startGame()">Start Game</button>
+          <p>Select a game mode above to begin!</p>
         </div>
       </div>
     </div>
@@ -127,6 +182,8 @@
 <script src="/js/nav.js"></script>
 <script src="/js/game.js"></script>
 <script src="/js/rewards.js"></script>
+<script src="/js/npc.js"></script>
+<script src="/js/timeline-engine.js"></script>
 <script>
   Auth.requireAuth();
   const params = new URLSearchParams(window.location.search);
@@ -144,7 +201,12 @@
   document.getElementById('levelDesc').textContent = levelData.description;
   document.getElementById('levelBadge').textContent = 'Level ' + levelNum;
   document.getElementById('tutorialHTML').innerHTML = levelData.tutorial;
-
+  document.getElementById('tutTitle').textContent = levelData.title + ' Study Guide';
+ 
+  // Initialize Knowledge Time Travel & Story NPC
+  Timeline.init(levelData);
+  NPC.init('npcContainer', levelData);
+ 
   let selectedMode = 'quiz';
 
   function selectMode(mode) {
@@ -152,26 +214,40 @@
     ['quiz','speed','codefix','puzzle'].forEach(m => {
       document.getElementById('mode' + m.charAt(0).toUpperCase() + m.slice(1)).classList.toggle('selected', m === mode);
     });
-    document.getElementById('gameArea').innerHTML = `
-      <div style="text-align:center;padding:40px 0;color:var(--text-muted)">
-        <div style="font-size:2.5rem;margin-bottom:12px">${{quiz:'🧠',speed:'⚡',codefix:'🐛',puzzle:'🧩'}[mode]}</div>
-        <p>Ready for ${mode} mode?</p>
-        <button class="btn btn-primary" style="margin-top:16px" onclick="startGame()">Start Game</button>
-      </div>`;
+    // Immediately start the game when a mode is selected
+    startGame();
   }
 
   function startGame() {
     const area = document.getElementById('gameArea');
-    area.id = 'gameAreaInner';
+    // Hide all distraction elements
+    document.body.classList.add('game-focused');
+    area.classList.add('focussed-game');
+    
+    // Add Exit Button automatically
+    area.innerHTML = `<div class="game-exit-btn" onclick="exitGame()">← Exit to Level</div><div id="gameTarget"></div>`;
+    const target = document.getElementById('gameTarget');
+
     if (selectedMode === 'quiz') {
-      Game.startQuiz(area, levelData.quiz, onGameComplete);
+      Game.startQuiz(target, levelData.quiz, onGameComplete, levelData);
     } else if (selectedMode === 'speed') {
-      Game.startSpeedChallenge(area, levelData.quiz, onGameComplete);
+      Game.startSpeedChallenge(target, levelData.quiz, onGameComplete, levelData);
     } else if (selectedMode === 'codefix') {
-      renderCodeFix(area);
+      renderCodeFix(target);
     } else if (selectedMode === 'puzzle') {
-      renderPuzzle(area);
+      renderPuzzle(target);
     }
+  }
+
+  function exitGame() {
+    document.body.classList.remove('game-focused');
+    document.getElementById('gameArea').classList.remove('focussed-game');
+    document.getElementById('gameArea').innerHTML = `
+      <div style="text-align:center;padding:40px 0;color:var(--text-muted)">
+        <div style="font-size:2.5rem;margin-bottom:12px">🎯</div>
+        <p>Game interrupted. Select a mode and click Start!</p>
+        <button class="btn btn-primary" style="margin-top:16px" onclick="startGame()">Resume Game</button>
+      </div>`;
   }
 
   // Code Fix Mode
@@ -186,11 +262,18 @@
     area.innerHTML = `
       <div style="font-weight:700;margin-bottom:16px;font-size:1.05rem">🐛 Find and fix the bug:</div>
       <div class="code-block" style="margin-bottom:20px">${bug.bad}</div>
-      <div style="font-weight:600;margin-bottom:12px">Which is the correct fix?</div>
-      ${[bug.fix, bugs[(bugs.indexOf(bug)+1)%bugs.length].fix].sort(() => Math.random()-0.5).map((o,i) =>
-        `<button class="quiz-option" onclick="checkCodeFix(this, '${o.replace(/'/g,"\\'")}', '${bug.fix.replace(/'/g,"\\'")}', '${bug.explain.replace(/'/g,"\\'")}')">
-          <code style="font-family:var(--font-code)">${o}</code></button>`).join('')}
+      <div id="cfOptions">
+        ${[bug.fix, bugs[(bugs.indexOf(bug)+1)%bugs.length].fix].sort(() => Math.random()-0.5).map((o,i) =>
+        `<button class="quiz-option" data-fix="${encodeURIComponent(o)}" data-correct="${encodeURIComponent(bug.fix)}" data-explain="${encodeURIComponent(bug.explain)}">
+          <code style="font-family:var(--font-code)">${o.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</code></button>`).join('')}
+      </div>
       <div id="cfFeedback" style="margin-top:14px"></div>`;
+    
+    document.getElementById('cfOptions').addEventListener('click', (e) => {
+      const btn = e.target.closest('.quiz-option');
+      if (!btn || btn.disabled) return;
+      checkCodeFix(btn, decodeURIComponent(btn.dataset.fix), decodeURIComponent(btn.dataset.correct), decodeURIComponent(btn.dataset.explain));
+    });
   }
 
   function checkCodeFix(btn, selected, correct, explain) {
@@ -205,40 +288,45 @@
   }
 
   // Puzzle Mode
+  function escapeHTML(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
   function renderPuzzle(area) {
     const lines = ['#include <stdio.h>', 'int main() {', '    printf("Hello!");', '    return 0;', '}'];
     const shuffled = [...lines].sort(() => Math.random() - 0.5);
-    let order = [...shuffled];
 
     area.innerHTML = `
       <div style="font-weight:700;margin-bottom:16px">🧩 Arrange code blocks in the correct order:</div>
       <div id="puzzleBlocks" style="display:flex;flex-direction:column;gap:8px">
-        ${shuffled.map((line, i) =>
-          `<div class="code-block" draggable="true" style="cursor:grab;padding:12px 16px;transition:all 0.2s" 
-            data-idx="${i}" ondragstart="puzzleDrag(event)" ondrop="puzzleDrop(event,${i})" ondragover="event.preventDefault()">${line}</div>`).join('')}
+        ${shuffled.map(line =>
+          `<div class="code-block" draggable="true" style="cursor:grab;padding:12px 16px;transition:all 0.2s"
+            data-line="${escapeHTML(line)}" ondragstart="puzzleDrag(event)" ondrop="puzzleDrop(event)" ondragover="event.preventDefault()">${escapeHTML(line)}</div>`).join('')}
       </div>
-      <button class="btn btn-primary" style="margin-top:20px" onclick="checkPuzzle('${encodeURIComponent(JSON.stringify(lines))}')">Submit Order</button>
+      <button class="btn btn-primary" style="margin-top:20px" onclick="checkPuzzle()">Submit Order</button>
       <div id="puzzleFeedback" style="margin-top:14px"></div>`;
+
+    window._puzzleCorrectOrder = lines;
   }
 
-  let dragIdx = null;
-  function puzzleDrag(e) { dragIdx = parseInt(e.target.dataset.idx); }
-  function puzzleDrop(e, targetIdx) {
-    if (dragIdx === null) return;
-    const blocks = document.querySelectorAll('#puzzleBlocks > div');
-    const arr = [...blocks];
-    const dragEl = arr[dragIdx];
-    const targetEl = arr[targetIdx];
-    dragEl.dataset.idx = targetIdx;
-    targetEl.dataset.idx = dragIdx;
-    if (dragIdx < targetIdx) targetEl.after(dragEl);
+  let dragEl = null;
+  function puzzleDrag(e) { dragEl = e.target.closest('.code-block'); }
+  function puzzleDrop(e) {
+    e.preventDefault();
+    const targetEl = e.target.closest('.code-block');
+    if (!dragEl || !targetEl || dragEl === targetEl) return;
+    const container = document.getElementById('puzzleBlocks');
+    const children = [...container.children];
+    const dragIndex = children.indexOf(dragEl);
+    const targetIndex = children.indexOf(targetEl);
+    if (dragIndex < targetIndex) targetEl.after(dragEl);
     else targetEl.before(dragEl);
-    dragIdx = null;
+    dragEl = null;
   }
 
-  function checkPuzzle(correctJSON) {
-    const correct = JSON.parse(decodeURIComponent(correctJSON));
-    const blocks = [...document.querySelectorAll('#puzzleBlocks > div')].map(b => b.textContent.trim());
+  function checkPuzzle() {
+    const correct = window._puzzleCorrectOrder;
+    const blocks = [...document.querySelectorAll('#puzzleBlocks > div')].map(b => b.getAttribute('data-line'));
     const isCorrect = blocks.join('|') === correct.join('|');
     document.getElementById('puzzleFeedback').innerHTML = isCorrect
       ? '<div style="color:var(--neon-green);font-weight:600">✅ Perfect order! Well done!</div>'
@@ -248,6 +336,8 @@
 
   // On completion
   async function onGameComplete(passed, pct, score, total) {
+    document.body.classList.remove('game-focused');
+    document.getElementById('gameArea').classList.remove('focussed-game');
     switchLevelTab('results');
     const result = passed ? await Rewards.completeLevel(lang, levelNum, pct) : null;
     const nextLevel = levelNum + 1;
@@ -272,20 +362,14 @@
   }
 
   function switchLevelTab(tab) {
-    ['tutorial','challenge','results'].forEach(t => {
-      document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
-      document.getElementById('tabContent' + t.charAt(0).toUpperCase() + t.slice(1) + 'Content' === '' ? '' : '').classList?.toggle('active', false);
-    });
-    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-    document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1) + 'Content').classList.add('active');
-  }
-
-  // Fix switchLevelTab - simpler version
-  function switchLevelTab(tab) {
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
     document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-    document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('active');
-    document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1) + 'Content').classList.add('active');
+    
+    const activeTab = document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1));
+    const activeContent = document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1) + 'Content');
+    
+    if (activeTab) activeTab.classList.add('active');
+    if (activeContent) activeContent.classList.add('active');
   }
 </script>
 </body>

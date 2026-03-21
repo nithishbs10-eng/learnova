@@ -34,12 +34,39 @@ router.post('/complete', protect, async (req, res) => {
       user.completedLevels.push({ language, levelNumber });
     }
 
-    user.xp += XP_PER_LEVEL;
-    user.weeklyXp = (user.weeklyXp || 0) + XP_PER_LEVEL;
+    // Double XP Logic
+    let xpAwarded = XP_PER_LEVEL;
+    // Check if user has an active doubleXP power or if we should just apply it here for testing
+    // For now, let's assume if they have 'doubleXp' items, they can use one.
+    // However, the request says "earn powers... instead of streaks".
+    // I will simplify: if they have >0 doubleXp powers, completion uses 1 and gives double XP.
+    if (user.powers.doubleXp > 0) {
+      xpAwarded *= 2;
+      user.powers.doubleXp -= 1;
+    }
+
+    user.xp += xpAwarded;
+    user.weeklyXp = (user.weeklyXp || 0) + xpAwarded;
     user.updateLevel();
+
+    // Award Power-Up on high score (>= 80)
+    let powerEarned = null;
+    if (score >= 80) {
+      const powerKeys = ['timeFreeze', 'hintVision', 'doubleXp'];
+      powerEarned = powerKeys[Math.floor(Math.random() * powerKeys.length)];
+      user.powers[powerEarned] += 1;
+    }
+
     await user.save();
 
-    res.json({ xpEarned: XP_PER_LEVEL, totalXp: user.xp, level: user.level, completedLevels: user.completedLevels });
+    res.json({ 
+      xpEarned: xpAwarded, 
+      totalXp: user.xp, 
+      level: user.level, 
+      completedLevels: user.completedLevels,
+      powers: user.powers,
+      powerEarned
+    });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

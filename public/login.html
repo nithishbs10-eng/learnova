@@ -31,7 +31,7 @@
 </head>
 <body>
   <div class="auth-page">
-    <div class="auth-box fade-in">
+    <div class="auth-box scale-in">
       <div class="auth-logo">
         <div class="auth-logo-text">🎮 Learnova</div>
         <p style="color:var(--text-muted);font-size:0.9rem;margin-top:6px">Level Up Your Coding Skills Through Play</p>
@@ -50,7 +50,10 @@
           </div>
           <div class="form-group">
             <label class="form-label">Password</label>
-            <input type="password" class="form-input" id="loginPassword" placeholder="Your password" />
+            <div class="password-wrapper">
+              <input type="password" class="form-input" id="loginPassword" placeholder="Your password" />
+              <button type="button" class="password-toggle" onclick="togglePassword('loginPassword', this)">👁</button>
+            </div>
           </div>
           <span class="forgot-link" onclick="document.getElementById('forgotModal').classList.add('open')">Forgot password?</span>
           <button class="btn btn-primary" style="width:100%" id="loginBtn" onclick="doLogin()">Login →</button>
@@ -69,7 +72,10 @@
           </div>
           <div class="form-group">
             <label class="form-label">Password</label>
-            <input type="password" class="form-input" id="signupPassword" placeholder="Min. 6 characters" />
+            <div class="password-wrapper">
+              <input type="password" class="form-input" id="signupPassword" placeholder="Min. 6 characters" />
+              <button type="button" class="password-toggle" onclick="togglePassword('signupPassword', this)">👁</button>
+            </div>
           </div>
           <button class="btn btn-green" style="width:100%" id="signupBtn" onclick="doSignup()">Create Account 🚀</button>
           <p class="auth-divider" style="margin-top:20px">Already have an account? <span style="color:var(--neon-blue);cursor:pointer" onclick="switchTab('login')">Login</span></p>
@@ -169,6 +175,13 @@
         else doSignup();
       }
     });
+
+    // Password visibility toggle
+    function togglePassword(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (input.type === 'password') { input.type = 'text'; btn.textContent = '🙈'; }
+      else { input.type = 'password'; btn.textContent = '👁'; }
+    }
   </script>
 </body>
 </html>
